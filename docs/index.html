@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Relevance Trap: Self-Confirmation Drives Hallucination in Visual Token Pruning</title>
+  <meta name="description" content="SHARP: a training-free, concentration-adaptive visual token pruning method that mitigates self-confirmation hallucination in multimodal LLMs. AAAI 2027.">
+  <meta property="og:title" content="The Relevance Trap: Self-Confirmation Drives Hallucination in Visual Token Pruning">
+  <meta property="og:description" content="Relevance-based visual token pruning can itself induce hallucination. SHARP mitigates it without training.">
+  <meta property="og:url" content="https://chssong.github.io/relevance-trap/">
+  <meta property="og:image" content="https://chssong.github.io/relevance-trap/static/images/concept.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <style>
+    :root {
+      --ink: #16202a;
+      --muted: #5d6874;
+      --line: #e4e8ec;
+      --soft: #f5f7f9;
+      --teal: #0f7f72;
+      --teal-soft: #e8f4f2;
+      --red: #d64545;
+      --red-soft: #fbeeee;
+      --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; font-family: var(--sans); font-size: 16.5px; line-height: 1.75;
+      color: var(--ink); background: #fff; -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 0 28px; }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      text-align: center; padding: 76px 0 150px;
+      background:
+        linear-gradient(to bottom, rgba(255,255,255,0) 50%, #fff 100%),
+        radial-gradient(1000px 420px at 15% 0%, var(--teal-soft) 0%, transparent 60%),
+        radial-gradient(900px 420px at 90% 10%, var(--red-soft) 0%, transparent 60%),
+        #fbfcfd;
+    }
+    .venue {
+      display: inline-block; font-family: var(--serif); font-size: 20px; font-weight: 700; letter-spacing: .03em;
+      color: #fff; background: var(--teal);
+      padding: 6px 22px; border-radius: 999px; margin-bottom: 26px;
+    }
+    h1 { margin: 0 0 28px; font-weight: 700; }
+    h1 .main {
+      display: block; font-family: var(--serif); font-size: 54px; line-height: 1.15; letter-spacing: -.015em;
+    }
+    h1 .sub {
+      display: block; font-family: var(--serif); font-weight: 700; font-size: 32px; line-height: 1.3; letter-spacing: -.01em;
+      color: var(--ink); margin-top: 8px; text-wrap: balance;
+    }
+    .hero .wrap { max-width: 1120px; }
+    @media (min-width: 1100px) { h1 .sub { white-space: nowrap; } }
+    .authors { font-family: var(--serif); font-size: 21px; font-weight: 500; margin: 0 0 6px; }
+    .authors sup { font-size: .65em; color: var(--muted); margin-left: 1px; }
+    .authors a { color: var(--ink); text-decoration: none; border-bottom: 1px solid transparent; transition: border-color .2s; }
+    .authors a[href]:hover { border-color: var(--teal); }
+    .affil { color: var(--muted); font-size: 15px; margin: 0 0 30px; }
+    .affil .note { font-size: 13px; }
+    .buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 22px; border-radius: 999px; font-size: 15px; font-weight: 500;
+      background: var(--ink); color: #fff; text-decoration: none;
+      box-shadow: 0 2px 6px rgba(22,32,42,.15); transition: transform .15s, box-shadow .15s, background .15s;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(22,32,42,.2); background: #24313e; }
+    .btn svg { width: 16px; height: 16px; }
+    .btn .ai { font-size: 17px; line-height: 1; }
+
+    /* ---------- Teaser ---------- */
+    .teaser {
+      max-width: 640px; margin: -110px auto 0; background: #fff; border-radius: 16px;
+      padding: 22px; box-shadow: 0 18px 50px rgba(22,32,42,.12), 0 2px 8px rgba(22,32,42,.06);
+    }
+    .teaser img { width: 100%; height: auto; display: block; border-radius: 8px; }
+    .tldr {
+      max-width: 700px; margin: 36px auto 0; text-align: center;
+      font-family: var(--serif); font-size: 22px; line-height: 1.55; color: #2a3540;
+    }
+    .tldr strong { color: var(--red); font-weight: 600; }
+
+    /* ---------- Sections ---------- */
+    section { padding: 72px 0 0; }
+    h2 {
+      font-family: var(--serif); font-size: 36px; font-weight: 700; letter-spacing: -.01em;
+      text-align: center; margin: 0 0 26px;
+    }
+    p { margin: 0 0 14px; }
+    .abstract { text-align: left; color: #26313b; font-size: 17px; line-height: 1.8; }
+    figure { margin: 0; }
+    figure img { width: 100%; height: auto; display: block; }
+    .figcard { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+    figcaption { color: var(--muted); font-size: 14px; line-height: 1.6; margin-top: 14px; }
+
+    /* ---------- Observation ---------- */
+    .obs-lead { text-align: center; font-family: var(--serif); font-size: 21px; color: #2a3540; margin: -8px 0 26px; }
+    .obs { display: grid; grid-template-columns: 1.15fr 1fr; gap: 28px; align-items: center; }
+    .obs-points { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+    .obs-points li { border-left: 3px solid #c3cbd3; padding: 2px 0 2px 14px; font-size: 15.5px; line-height: 1.6; color: #34404c; }
+    .obs-points b { color: var(--ink); }
+    @media (max-width: 760px) { .obs { grid-template-columns: 1fr; } }
+
+    /* ---------- Takeaways ---------- */
+    .legend { text-align: center; color: var(--muted); font-size: 14px; margin-bottom: 22px; }
+    .legend b { color: var(--ink); font-weight: 600; }
+    .takeaways { list-style: none; padding: 0; margin: 0 0 34px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .takeaways li {
+      background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--c);
+      border-radius: 12px; padding: 18px 18px 16px; font-size: 15px; line-height: 1.6; color: #34404c;
+    }
+    .takeaways .stat { display: block; font-size: 26px; font-weight: 700; color: var(--c); letter-spacing: -.01em; margin-bottom: 2px; font-variant-numeric: tabular-nums; }
+    .takeaways strong { display: block; color: var(--ink); font-size: 16px; margin-bottom: 6px; }
+
+    /* ---------- Table ---------- */
+    .seg { display: flex; justify-content: center; margin: 0 0 18px; }
+    .seg-inner { display: inline-flex; background: var(--soft); border: 1px solid var(--line); border-radius: 999px; padding: 4px; gap: 4px; }
+    .seg button {
+      font: inherit; font-size: 14px; font-weight: 600; color: var(--muted); background: transparent;
+      border: 0; border-radius: 999px; padding: 7px 18px; cursor: pointer; transition: background .15s, color .15s;
+    }
+    .seg button:hover { color: var(--ink); }
+    .seg button[aria-selected="true"] { background: var(--ink); color: #fff; }
+    .seg .cut { font-weight: 400; opacity: .7; margin-left: 4px; }
+    .table-card { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: #fff;
+      box-shadow: 0 10px 30px rgba(22,32,42,.06); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    td:not(:first-child) { font-variant-numeric: tabular-nums; }
+    th, td { padding: 12px 14px; text-align: center; white-space: nowrap; }
+    th:first-child, td:first-child { text-align: left; }
+    thead th { background: var(--soft); color: var(--muted); font-weight: 600; font-size: 13px; letter-spacing: .04em;
+      border-bottom: 1px solid var(--line); }
+    thead th .sub { display: block; font-weight: 400; font-size: 11.5px; letter-spacing: 0; text-transform: none; }
+    tbody td { border-bottom: 1px solid var(--line); }
+    tbody tr:last-child td { border-bottom: none; }
+    tr.ref td { color: var(--muted); background: #fcfcfd; }
+    tr.ref td:first-child { font-style: italic; }
+    tr.ours td { background: var(--teal-soft); font-weight: 700; color: #0b5d54; }
+    tr.ours td:first-child { box-shadow: inset 4px 0 0 var(--teal); }
+    .tag { color: var(--muted); font-size: 12px; font-weight: 400; margin-left: 4px; }
+    td.err { text-align: left; width: 26%; }
+    .bar { display: flex; align-items: center; gap: 10px; }
+    .bar .n { width: 34px; text-align: right; }
+    .bar .track { flex: 1; height: 14px; border-radius: 4px; background: #f0f2f5; min-width: 36px; position: relative; }
+    .bar .fill { display: block; height: 100%; border-radius: 4px; background: #d5dae0; transition: width .45s ease, background .3s; }
+    .fill.hot-fp { background: var(--red); }
+    .fill.hot-fn { background: #2f6db5; }
+    .fill.ours { background: var(--teal); }
+    .fill.ref { background: #aeb6bf; }
+    .delta { position: absolute; top: 50%; transform: translateY(-50%); margin-left: 6px; line-height: 1.5; font-size: 12px; font-weight: 700; color: #fff; background: var(--teal);
+      border-radius: 99px; padding: 1px 8px; transition: left .45s ease; }
+    .bar-legend { display: flex; justify-content: center; gap: 22px; flex-wrap: wrap; color: var(--muted); font-size: 13.5px; margin: 0 0 14px; }
+    .bar-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+    @media (max-width: 1000px) { th, td { padding: 11px 9px; } .bar { gap: 7px; } .delta { padding: 1px 6px; } }
+    .table-caption { color: var(--muted); font-size: 14px; margin-top: 14px; text-align: center; }
+    @media (max-width: 760px) { .bar .track, .delta, .bar-legend { display: none; } td.err { min-width: 0; text-align: center; } .bar .n { width: auto; margin: 0 auto; } }
+
+    body > .wrap { padding-bottom: 120px; }   /* main content wrap (the hero wrap is nested, not a direct child) */
+
+    @media (max-width: 760px) {
+      body { font-size: 15.5px; }
+      .hero { padding: 48px 0 120px; }
+      h1 .main { font-size: 36px; } h1 .sub { font-size: 24px; }
+      .teaser { margin-top: -90px; padding: 12px; }
+      .tldr { font-size: 19px; }
+      h2 { font-size: 28px; }
+      section { padding-top: 56px; }
+      .takeaways { grid-template-columns: 1fr; }
+      table { font-size: 13px; } th, td { padding: 7px 9px; }
+      .seg button { padding: 7px 14px; white-space: nowrap; } .seg .cut { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="venue">AAAI 2027</div>
+    <h1>
+      <span class="main">The Relevance Trap:</span>
+      <span class="sub">Self-Confirmation Drives Hallucination in Visual Token Pruning</span>
+    </h1>
+    <p class="authors">
+      <a>Chaehee Song</a>,&nbsp;
+      <a>Seokil Ham</a>,&nbsp;
+      <a href="https://wonjun-lee1009.github.io" target="_blank" rel="noopener">Wonjun Lee</a>,&nbsp;
+      <a>Changick Kim</a><sup>†</sup>
+    </p>
+    <p class="affil">Korea Advanced Institute of Science and Technology (KAIST)<br><span class="note">† Corresponding author</span></p>
+    <div class="buttons">
+      <a class="btn" href="https://arxiv.org/pdf/2612.34553"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Paper</a>
+      <a class="btn" href="https://arxiv.org/abs/2612.34553"><i class="ai ai-arxiv"></i>arXiv</a>
+      <a class="btn" href="https://github.com/chssong/relevance-trap"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Code</a>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <div class="teaser">
+    <img src="static/images/concept.png" width="1400" height="1148" alt="Self-confirmation: relevance-selected tokens keep query-aligned cues and discard the context, so the model answers Yes for an absent dog.">
+  </div>
+  <p class="tldr">Keeping only the most query-relevant visual tokens can make<br>a multimodal LLM <em>confirm</em> the question
+    instead of <em>verifying</em> it.<br>We call this failure <strong>self-confirmation</strong>.</p>
+
+  <section>
+    <h2>Abstract</h2>
+    <p class="abstract">Visual token pruning reduces the inference cost of multimodal large language models by keeping only a subset of visual tokens,
+      and instruction relevance is widely regarded as an effective criterion for selecting them.
+      We identify a counterintuitive failure mode of this criterion, which we call <em>self-confirmation</em>.
+      Even when the queried object is absent, high-relevance tokens may capture query-aligned cues while broader scene context is discarded,
+      leaving the model with evidence biased toward the queried premise.
+      The model then confirms that premise rather than verifying it, turning grounded negatives into hallucinated positives.
+      Whereas prior work has primarily framed token pruning as a remedy for hallucination, we show that relevance pruning can itself
+      induce hallucination at the evidence-selection stage.
+      This failure intensifies as relevance concentrates on a smaller subset of tokens, yet aggregate metrics can conceal it:
+      at a 64-token budget, relevance-only pruning matches the full-token model's F1 while nearly doubling its false positives.
+      To mitigate self-confirmation, we introduce SHARP, a training-free, concentration-adaptive pruning method that restores
+      complementary context and attenuates dominant query-aligned cues.
+      SHARP reduces false-positive hallucinations without merely shifting errors toward omission.
+      As pruning methods approach full-token aggregate performance, their hallucination–omission balance becomes increasingly important,
+      motivating separate reporting and application-dependent control of both error types.</p>
+  </section>
+
+  <section>
+    <h2>Observation</h2>
+    <p class="obs-lead">Hallucination rises as relevance concentrates on fewer tokens.</p>
+    <div class="obs">
+      <figure class="figcard">
+        <img src="static/images/observation.png" width="2000" height="1678" loading="lazy" alt="FP rate by relevance-concentration decile, effect of smoothing, and concentration of the retained set">
+      </figure>
+      <ul class="obs-points">
+        <li><b>(a)</b> Under relevance-only selection, the FP rate climbs from <b>0.09</b> in the lowest-concentration decile
+          to <b>0.48</b> in the highest.</li>
+        <li><b>(b)</b> With the image and question fixed, smoothing the relevance map lowers concentration (0.62 → 0.15)
+          and FP, but increases FN.</li>
+        <li><b>(c)</b> Relevance pruning itself raises the concentration of the retained set above the full-token level
+          (0.62 → 0.84).</li>
+      </ul>
+    </div>
+    <p class="table-caption">LLaVA-1.5-7B on POPE-adversarial at 64 tokens. Error bars in (a) show 95% CIs.</p>
+  </section>
+
+  <section>
+    <h2>Method</h2>
+    <figure class="figcard">
+      <img src="static/images/method.png" width="2600" height="1061" loading="lazy" alt="Overview of SHARP">
+      <figcaption>Overview of SHARP. Top: concentrated relevance leaves only query-aligned cues, yielding “Yes” for an absent object.
+        Bottom: SHARP swaps the low-relevance tail of the initial set <i>E</i><sub>0</sub> for salient context and down-weights dominant tokens,
+        both quotas scaled by the concentration <i>C</i>.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Main Results</h2>
+    <p class="legend"><b>FP</b> = hallucination (“Yes” for an absent object) &nbsp;·&nbsp; <b>FN</b> = omission (“No” for a present object)</p>
+    <ul class="takeaways">
+      <li style="--c: var(--red)">
+        <span class="stat">133 → 232</span>
+        <strong>F1 hides hallucination.</strong>
+        At 64 tokens, Relevance-only keeps the full model's F1 (84.2), but its FP nearly doubles.</li>
+      <li style="--c: #2f6db5">
+        <span class="stat">FN 515</span>
+        <strong>Saliency trades hallucination for omission.</strong>
+        Saliency-only and VisPruner lower FP, but FN jumps to 515 and 441.</li>
+      <li style="--c: var(--teal)">
+        <span class="stat">232 → 180</span>
+        <strong>SHARP lowers FP without inflating FN.</strong>
+        FN stays close to the relevance-driven baselines, and F1 is the highest at 128 and 64 tokens.</li>
+    </ul>
+
+    <div class="seg"><div class="seg-inner" role="tablist" aria-label="Visual token budget">
+      <button role="tab" data-b="64" aria-selected="true">64 tokens<span class="cut">↓88.9%</span></button>
+      <button role="tab" data-b="128" aria-selected="false">128 tokens<span class="cut">↓77.8%</span></button>
+      <button role="tab" data-b="192" aria-selected="false">192 tokens<span class="cut">↓66.7%</span></button>
+    </div></div>
+    <div class="bar-legend">
+      <span><i style="background:var(--red)"></i>Relevance-driven: extra hallucinations (FP)</span>
+      <span><i style="background:#2f6db5"></i>Saliency-driven: extra omissions (FN)</span>
+      <span><i style="background:var(--teal)"></i>SHARP</span>
+    </div>
+    <div class="table-card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Method</th><th>F1 ↑</th><th>Acc ↑</th>
+              <th>FP ↓<span class="sub">hallucination</span></th><th>FN ↓<span class="sub">omission</span></th><th>Yes (%)</th></tr>
+          </thead>
+          <tbody id="pope-body"></tbody>
+        </table>
+      </div>
+    </div>
+    <p class="table-caption">POPE-adversarial results for LLaVA-1.5-7B across visual token budgets.<br>
+      As the budget shrinks (192 → 64), Relevance-only FP rises 212 → 232 and Saliency-only FN rises 307 → 515,<br>
+      while SHARP keeps FP near 180 and achieves the best F1 at 128 and 64 tokens.</p>
+  </section>
+
+  <section>
+    <h2>Qualitative Examples</h2>
+    <figure class="figcard">
+      <img src="static/images/examples.png" width="2000" height="1420" loading="lazy" alt="Qualitative examples: retained tokens and answers of Relevance-only, Saliency-only and SHARP for two POPE questions">
+      <figcaption>POPE-adversarial examples (LLaVA-1.5-7B, 64 tokens). Top: SHARP avoids the relevance-induced false positive (truck).
+        Bottom: SHARP avoids the saliency-induced omission (dining table). Colors mark SHARP's token roles.</figcaption>
+    </figure>
+  </section>
+
+</div>
+<script>
+  // POPE-adversarial, LLaVA-1.5-7B (camera-ready Table: F1, Acc, FP, FN, Yes%)
+  const POPE = {
+    full: ["LLaVA-1.5-7B (all 576 tokens)", 84.2, 85.1, 133, 313, 44.0],
+    192: [["Relevance-only", 84.3, 84.5, 212, 253, 48.6], ["CDPruner", 84.9, 85.1, 195, 251, 48.1, "NeurIPS'25"],
+          ["Saliency-only", 83.5, 84.3, 163, 307, 45.2], ["VisPruner", 83.7, 84.3, 175, 295, 46.0, "ICCV'25"],
+          ["SHARP (Ours)", 84.7, 85.1, 184, 263, 47.4]],
+    128: [["Relevance-only", 84.3, 84.5, 220, 246, 49.1], ["CDPruner", 84.7, 84.8, 211, 244, 48.9, "NeurIPS'25"],
+          ["Saliency-only", 81.2, 82.6, 148, 373, 42.5], ["VisPruner", 82.0, 83.1, 159, 348, 43.7, "ICCV'25"],
+          ["SHARP (Ours)", 84.8, 85.2, 179, 264, 47.2]],
+    64:  [["Relevance-only", 84.2, 84.2, 232, 241, 49.7], ["CDPruner", 84.5, 84.6, 217, 244, 49.1, "NeurIPS'25"],
+          ["Saliency-only", 76.2, 79.5, 100, 515, 36.2], ["VisPruner", 78.9, 81.2, 124, 441, 39.4, "ICCV'25"],
+          ["SHARP (Ours)", 85.0, 85.4, 180, 258, 47.4]]
+  };
+  const SCALE = { fp: 250, fn: 550 };            // per-column axis maximum
+  const RELEVANCE = ["Relevance-only", "CDPruner"];   // relevance-driven baselines
+  const SALIENCY = ["Saliency-only", "VisPruner"];    // saliency-driven baselines
+  function tone(name, col) {
+    if (name.startsWith("SHARP")) return "ours";
+    if (name.startsWith("LLaVA")) return "ref";
+    if (col === "fp" && RELEVANCE.includes(name)) return "hot-fp";
+    if (col === "fn" && SALIENCY.includes(name)) return "hot-fn";
+    return "";
+  }
+  const bar = (v, col, name, extra) => {
+    const w = Math.min(100, v / SCALE[col] * 100).toFixed(1);   // badge sits right after the fill, so the track keeps full length
+    return '<td class="err ' + col + '"><div class="bar"><span class="n">' + v + '</span><span class="track"><span class="fill ' +
+      tone(name, col) + '" style="width:' + w + '%"></span>' + (extra ? extra.replace('<span class="delta"', '<span class="delta" style="left:' + w + '%"') : '') +
+      '</span></div></td>';
+  };
+  function row(r, cls, rel) {
+    const d = (cls === "ours" && rel) ? '<span class="delta" title="FP reduction vs. Relevance-only">−' + (rel[3] - r[3]) + '</span>' : '';
+    return '<tr class="' + cls + '"><td>' + r[0] + (r[6] ? '<span class="tag">' + r[6] + '</span>' : '') +
+      '</td><td>' + r[1].toFixed(1) + '</td><td>' + r[2].toFixed(1) + '</td>' + bar(r[3], "fp", r[0], d) +
+      bar(r[4], "fn", r[0]) + '<td>' + r[5].toFixed(1) + '</td></tr>';
+  }
+  function show(b) {
+    document.getElementById("pope-body").innerHTML = row(POPE.full, "ref") +
+      POPE[b].map(r => row(r, r[0].startsWith("SHARP") ? "ours" : "", POPE[b][0])).join("");
+    document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-selected", x.dataset.b === String(b)));
+  }
+  document.querySelectorAll(".seg button").forEach(x => x.addEventListener("click", () => show(x.dataset.b)));
+  show(64);
+</script>
+</body>
+</html>
