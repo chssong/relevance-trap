@@ -54,16 +54,17 @@
       display: block; font-family: var(--serif); font-size: 54px; line-height: 1.15; letter-spacing: -.015em;
     }
     h1 .sub {
-      display: block; font-family: var(--serif); font-weight: 700; font-size: 32px; line-height: 1.3; letter-spacing: -.01em;
+      display: block; font-family: var(--serif); font-weight: 700; font-size: 38px; line-height: 1.3; letter-spacing: -.01em;
       color: var(--ink); margin-top: 8px; text-wrap: balance;
     }
     .hero .wrap { max-width: 1120px; }
     @media (min-width: 1100px) { h1 .sub { white-space: nowrap; } }
-    .authors { font-family: var(--serif); font-size: 21px; font-weight: 500; margin: 0 0 6px; }
+    @media (max-width: 1150px) { h1 .sub { font-size: 36px; } }
+    .authors { font-family: var(--serif); font-size: 23px; font-weight: 500; margin: 0 0 6px; }
     .authors sup { font-size: .65em; color: var(--muted); margin-left: 1px; }
     .authors a { color: var(--ink); text-decoration: none; border-bottom: 1px solid transparent; transition: border-color .2s; }
     .authors a[href]:hover { border-color: var(--teal); }
-    .affil { color: var(--muted); font-size: 15px; margin: 0 0 30px; }
+    .affil { color: var(--muted); font-size: 16px; margin: 0 0 30px; }
     .affil .note { font-size: 13px; }
     .buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
     .btn {
@@ -169,7 +170,7 @@
     @media (max-width: 760px) {
       body { font-size: 15.5px; }
       .hero { padding: 48px 0 120px; }
-      h1 .main { font-size: 36px; } h1 .sub { font-size: 24px; }
+      h1 .main { font-size: 36px; } h1 .sub { font-size: 26px; }
       .teaser { margin-top: -90px; padding: 12px; }
       .tldr { font-size: 19px; }
       h2 { font-size: 28px; }
@@ -190,10 +191,10 @@
       <span class="sub">Self-Confirmation Drives Hallucination in Visual Token Pruning</span>
     </h1>
     <p class="authors">
-      <a>Chaehee Song</a>,&nbsp;
-      <a>Seokil Ham</a>,&nbsp;
+      <a href="https://github.com/chssong" target="_blank" rel="noopener">Chaehee Song</a>,&nbsp;
+      <a href="https://github.com/SeokilHam" target="_blank" rel="noopener">Seokil Ham</a>,&nbsp;
       <a href="https://wonjun-lee1009.github.io" target="_blank" rel="noopener">Wonjun Lee</a>,&nbsp;
-      <a>Changick Kim</a><sup>†</sup>
+      <a href="https://cilabs.kaist.ac.kr/members" target="_blank" rel="noopener">Changick Kim</a><sup>†</sup>
     </p>
     <p class="affil">Korea Advanced Institute of Science and Technology (KAIST)<br><span class="note">† Corresponding author</span></p>
     <div class="buttons">
